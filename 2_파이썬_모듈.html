@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2. 파이썬 모듈 교재 — 조립하며 만드는 프로그래밍</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-soft: #e0e7ff;
+      --primary-dark: #4338ca;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --yellow: #eab308;
+      --yellow-soft: #fef9c3;
+      --green: #10b981;
+      --green-soft: #d1fae5;
+      --purple: #8b5cf6;
+      --purple-soft: #ede9fe;
+      --rose: #f43f5e;
+      --rose-soft: #ffe4e6;
+      --orange: #f97316;
+      --orange-soft: #ffedd5;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --code-bg: #1e293b;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --sidebar-w: 276px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-subtle: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.2);
+      --primary-dark: #a5b4fc;
+      --blue: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.2);
+      --yellow: #facc15;
+      --yellow-soft: rgba(250, 204, 21, 0.16);
+      --green: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.18);
+      --purple: #a78bfa;
+      --purple-soft: rgba(139, 92, 246, 0.2);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.2);
+      --orange: #fb923c;
+      --orange-soft: rgba(249, 115, 22, 0.2);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(20, 184, 166, 0.2);
+      --code-bg: #0b1120;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      overflow-y: auto;
+      z-index: 100;
+      transition: transform 0.25s ease, background 0.25s;
+    }
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .sidebar-title { font-weight: 800; font-size: 1.04rem; line-height: 1.3; }
+    .sidebar-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    .progress-box {
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .progress-top {
+      display: flex; justify-content: space-between;
+      font-size: 0.8rem; font-weight: 700; margin-bottom: 8px;
+    }
+    .progress-bar-bg {
+      height: 8px; background: var(--border);
+      border-radius: 999px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--green));
+      border-radius: 999px; transition: width 0.35s ease;
+    }
+
+    .nav-group-title {
+      font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-muted); margin: 14px 8px 6px;
+    }
+    .nav-list { list-style: none; }
+    .nav-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 10px; border-radius: 10px;
+      font-size: 0.86rem; color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { background: var(--bg-subtle); color: var(--text); }
+    .nav-check { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
+    .nav-link-text { flex: 1; color: inherit; text-decoration: none; }
+
+    /* Main */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      max-width: 1060px;
+      padding: 28px 36px 80px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; gap: 12px;
+    }
+    .menu-btn {
+      display: none; background: var(--bg-card);
+      border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .topbar-right { display: flex; gap: 10px; margin-left: auto; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: transform 0.12s, background 0.15s;
+    }
+    .btn:hover { background: var(--bg-subtle); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-dark); color: #ffffff; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #ffffff; }
+    .btn-green:hover { filter: brightness(0.92); color: #ffffff; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 52%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 24px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 12px 32px rgba(79, 70, 229, 0.24);
+      margin-bottom: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; margin-bottom: 12px;
+    }
+    .hero h1 { font-size: 2.1rem; font-weight: 900; line-height: 1.25; margin-bottom: 12px; }
+    .hero p { font-size: 0.98rem; opacity: 0.93; margin-bottom: 18px; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hero-tag {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 11px; border-radius: 8px;
+      font-size: 0.82rem; font-weight: 600;
+    }
+    .hero-visual { display: flex; justify-content: center; align-items: center; }
+
+    /* Part Banner */
+    .part-banner {
+      display: flex; align-items: center; gap: 14px;
+      margin: 44px 0 22px; padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+    .part-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; flex-shrink: 0;
+    }
+    .part-banner h2 { font-size: 1.52rem; font-weight: 800; }
+    .part-banner p { font-size: 0.9rem; color: var(--text-muted); }
+
+    /* Cards */
+    .chapter-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 24px;
+    }
+    .chapter-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .chapter-num {
+      display: inline-block; font-size: 0.76rem; font-weight: 800;
+      padding: 3px 10px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .chapter-title { font-size: 1.3rem; font-weight: 800; }
+    .done-toggle {
+      font-size: 0.8rem; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg-subtle);
+      color: var(--text-muted); cursor: pointer; font-weight: 700;
+      white-space: nowrap; transition: all 0.2s;
+    }
+    .done-toggle.completed {
+      background: var(--green-soft); border-color: var(--green); color: var(--green);
+    }
+
+    .summary-box {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--yellow-soft); border-left: 4px solid var(--yellow);
+      padding: 12px 16px; border-radius: 0 12px 12px 0;
+      margin-bottom: 18px; font-size: 0.95rem;
+    }
+    .visual-box {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 18px; text-align: center;
+    }
+    .visual-caption { font-size: 0.82rem; color: var(--text-muted); margin-top: 10px; font-weight: 600; }
+
+    /* Compare Grid (Old vs Modern) */
+    .compare-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .compare-card {
+      border-radius: 14px; padding: 18px; border: 2px solid var(--border);
+      background: var(--bg-card);
+    }
+    .compare-card.bad { border-color: var(--rose); background: var(--rose-soft); }
+    .compare-card.good { border-color: var(--green); background: var(--green-soft); }
+    .compare-title { font-weight: 800; font-size: 0.98rem; margin-bottom: 8px; }
+
+    /* Company Cards */
+    .company-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px; margin-top: 14px;
+    }
+    .company-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; text-align: center;
+    }
+    .company-badge {
+      display: inline-block; font-weight: 800; font-size: 0.82rem;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .company-gift { font-weight: 800; font-size: 0.94rem; margin-bottom: 4px; }
+    .company-desc { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* Code Block */
+    .code-wrap {
+      background: var(--code-bg); border-radius: 14px; overflow: hidden;
+      margin-bottom: 16px; border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .code-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 14px; background: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .code-dots { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #10b981; }
+    .code-lang { font-size: 0.76rem; color: #94a3b8; margin-left: 8px; font-family: monospace; }
+    .code-actions { display: flex; gap: 6px; }
+    .code-btn {
+      background: rgba(255, 255, 255, 0.1); color: #e2e8f0; border: none;
+      padding: 4px 10px; border-radius: 6px; font-size: 0.76rem; font-weight: 600;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .code-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .code-btn.run-btn { background: #10b981; color: #ffffff; }
+    .code-btn.run-btn:hover { background: #059669; }
+
+    pre {
+      padding: 15px 18px; overflow-x: auto;
+      font-family: 'JetBrains Mono', 'D2Coding', 'Consolas', 'Courier New', monospace;
+      font-size: 0.89rem; line-height: 1.65; color: var(--code-text);
+    }
+    .kw { color: #c084fc; font-weight: 700; }
+    .fn { color: #60a5fa; }
+    .str { color: #86efac; }
+    .num { color: #fbbf24; }
+    .cm { color: #64748b; font-style: italic; }
+    .op { color: #f472b6; }
+    .mod { color: #2dd4bf; font-weight: 700; }
+
+    .output-box {
+      display: none; background: #020617;
+      border-top: 1px dashed #334155; padding: 12px 18px;
+      font-family: 'JetBrains Mono', 'D2Coding', 'Consolas', monospace;
+      font-size: 0.85rem; color: #34d399;
+    }
+    .output-box.show { display: block; animation: fadeIn 0.2s ease; }
+    .output-label { font-size: 0.72rem; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; }
+
+    /* Interactive Panels */
+    .interactive-panel {
+      background: var(--primary-soft); border: 1px solid var(--primary);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0 18px;
+    }
+    .interactive-title {
+      font-size: 0.88rem; font-weight: 800; color: var(--primary);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .interactive-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .input-ctrl {
+      padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text); font-size: 0.9rem; font-family: inherit;
+    }
+    .live-preview {
+      margin-top: 10px; background: var(--code-bg); color: #e2e8f0;
+      padding: 12px 14px; border-radius: 10px;
+      font-family: 'JetBrains Mono', 'D2Coding', 'Consolas', monospace; font-size: 0.85rem;
+    }
+    .live-out { color: #34d399; margin-top: 6px; }
+
+    /* Usecase Grid */
+    .usecase-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-top: 12px;
+    }
+    .usecase-item {
+      background: var(--bg-subtle); border-radius: 12px;
+      padding: 12px 14px; border: 1px solid var(--border);
+    }
+    .usecase-title { font-size: 0.86rem; font-weight: 800; margin-bottom: 4px; }
+    .usecase-desc { font-size: 0.82rem; color: var(--text-muted); }
+
+    code.inline {
+      background: var(--bg-subtle); color: var(--primary);
+      padding: 2px 6px; border-radius: 5px;
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 0.86em; font-weight: 700;
+    }
+
+    /* Module Grid (Part 2 & Part 3) */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
+    .filter-btn {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text-muted);
+      font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: all 0.15s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--primary); border-color: var(--primary); color: #ffffff;
+    }
+    .search-input {
+      margin-left: auto; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--text); font-size: 0.86rem; min-width: 210px;
+    }
+
+    .mod-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .mod-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .mod-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+    .mod-card.hidden { display: none; }
+    .mod-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .mod-name {
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 1.05rem; font-weight: 800;
+      color: var(--teal); background: var(--teal-soft);
+      padding: 3px 10px; border-radius: 8px;
+    }
+    .mod-name.ext { color: var(--purple); background: var(--purple-soft); }
+    .mod-tag {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 8px;
+      border-radius: 999px; background: var(--bg-subtle); color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .mod-maker {
+      font-size: 0.75rem; font-weight: 700; color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .mod-desc { font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
+    .mod-mini-code {
+      background: var(--code-bg); color: var(--code-text);
+      border-radius: 10px; padding: 10px 12px;
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 0.79rem; line-height: 1.55; margin-bottom: 10px; overflow-x: auto;
+    }
+    .mod-use {
+      font-size: 0.82rem; color: var(--text-muted);
+      margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--border);
+    }
+    .mod-use strong { color: var(--text); }
+
+    /* LEGO Assembly Lab */
+    .recipe-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .recipe-btn {
+      padding: 10px 16px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--bg-card);
+      color: var(--text); font-weight: 800; font-size: 0.88rem;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .recipe-btn.active {
+      border-color: var(--primary); background: var(--primary-soft); color: var(--primary);
+    }
+    .lego-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 10px; margin: 14px 0 18px;
+    }
+    .lego-block {
+      padding: 10px 16px; border-radius: 12px; font-weight: 800;
+      font-family: monospace; font-size: 0.92rem; color: #ffffff;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+    }
+    .lego-plus { font-size: 1.3rem; font-weight: 900; color: var(--text-muted); }
+    .lego-result {
+      padding: 10px 18px; border-radius: 12px; font-weight: 800;
+      background: var(--green-soft); border: 2px solid var(--green); color: var(--text);
+    }
+
+    /* Quiz */
+    .quiz-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .quiz-q { font-weight: 800; font-size: 1rem; margin-bottom: 12px; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+    .quiz-opt {
+      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-subtle); color: var(--text); font-weight: 600;
+      font-size: 0.88rem; cursor: pointer; text-align: left; transition: all 0.15s;
+    }
+    .quiz-opt:hover { border-color: var(--primary); }
+    .quiz-opt.correct { background: var(--green-soft); border-color: var(--green); }
+    .quiz-opt.wrong { background: var(--rose-soft); border-color: var(--rose); }
+    .quiz-feedback { margin-top: 10px; font-size: 0.86rem; font-weight: 600; display: none; }
+    .quiz-feedback.show { display: block; }
+    .score-banner {
+      background: linear-gradient(135deg, #4f46e5, #0d9488);
+      color: #ffffff; border-radius: 16px; padding: 20px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-top: 16px;
+    }
+
+    footer {
+      text-align: center; color: var(--text-muted); font-size: 0.84rem;
+      margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: 0 0 40px rgba(0,0,0,0.3); }
+      .main { margin-left: 0; padding: 18px 16px 60px; }
+      .menu-btn { display: inline-flex; }
+      .hero { grid-template-columns: 1fr; padding: 26px 22px; }
+      .hero h1 { font-size: 1.65rem; }
+      .chapter-card { padding: 20px 18px; }
+      .search-input { margin-left: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#4F46E5"/>
+          <!-- LEGO Brick Icon -->
+          <rect x="14" y="24" width="36" height="24" rx="5" fill="#FACC15"/>
+          <rect x="19" y="17" width="10" height="8" rx="3" fill="#FDE047"/>
+          <rect x="35" y="17" width="10" height="8" rx="3" fill="#FDE047"/>
+          <circle cx="24" cy="36" r="3" fill="#4F46E5"/>
+          <circle cx="40" cy="36" r="3" fill="#4F46E5"/>
+        </svg>
+        <div>
+          <div class="sidebar-title">파이썬 모듈 교재</div>
+          <div class="sidebar-sub">2단계 · 조립하며 만들기</div>
+        </div>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-top">
+          <span>나의 학습 진도</span>
+          <span id="progressText">0 / 6 완료</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+      </div>
+
+      <div class="nav-group-title">Part 1. 모듈의 핵심 원리</div>
+      <ul class="nav-list">
+        <li class="nav-item"><input type="checkbox" class="nav-check" data-ch="m1" /><a class="nav-link-text" href="#m1">1. 개발자는 "조립가"다!</a></li>
+        <li class="nav-item"><input type="checkbox" class="nav-check" data-ch="m2" /><a class="nav-link-text" href="#m2">2. import 사용법 3가지</a></li>
+        <li class="nav-item"><input type="checkbox" class="nav-check" data-ch="m3" /><a class="nav-link-text" href="#m3">3. 기본 모듈 vs pip 설치</a></li>
+      </ul>
+
+      <div class="nav-group-title">Part 2. 자주 쓰는 기본 모듈</div>
+      <ul class="nav-list">
+        <li class="nav-item"><input type="checkbox" class="nav-check" data-ch="m4" /><a class="nav-link-text" href="#m4">4. 필수 내장 모듈 7선</a></li>
+      </ul>
+
+      <div class="nav-group-title">Part 3. 빅테크 &amp; 외부 모듈</div>
+      <ul class="nav-list">
+        <li class="nav-item"><input type="checkbox" class="nav-check" data-ch="m5" /><a class="nav-link-text" href="#m5">5. 거인들의 도구 7선 (pip)</a></li>
+      </ul>
+
+      <div class="nav-group-title">Part 4. 조립 실습 &amp; 퀴즈</div>
+      <ul class="nav-list">
+        <li class="nav-item"><input type="checkbox" class="nav-check" data-ch="m6" /><a class="nav-link-text" href="#m6">6. 레고 모듈 조립소</a></li>
+        <li class="nav-item"><a class="nav-link-text" href="#quiz">🎯 실력 확인 미니 퀴즈</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="topbar">
+        <button class="menu-btn" id="menuBtn">☰ 목차</button>
+        <div class="topbar-right">
+          <button class="btn" id="themeBtn">🌙 다크 모드</button>
+          <button class="btn btn-primary" onclick="document.getElementById('m6').scrollIntoView()">🧱 조립 체험</button>
+        </div>
+      </div>
+
+      <!-- Hero Banner -->
+      <section class="hero">
+        <div>
+          <span class="hero-badge">🧱 Python 입문 2단계 · 모듈 &amp; 라이브러리</span>
+          <h1>처음부터 다 만들지 마세요!<br />가져다 조립하는 파이썬</h1>
+          <p>구글, 마이크로소프트, 에픽게임즈 같은 거대 기업과 전 세계 개발자들이 이미 최고의 부품을 만들어 두었습니다. 진짜 개발자는 이 <strong>모듈(레고 블록)</strong>을 가져와 멋지게 조립합니다!</p>
+          <div class="hero-tags">
+            <span class="hero-tag">🧩 레고 조립 원리</span>
+            <span class="hero-tag">📦 기본 모듈 7선</span>
+            <span class="hero-tag">🚀 빅테크·외부 모듈 7선</span>
+            <span class="hero-tag">🎮 직접 조립 실습</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <!-- Custom Inline SVG: LEGO Blocks Assembly -->
+          <svg width="270" height="205" viewBox="0 0 270 205" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="레고 모듈 조립 일러스트">
+            <!-- Base App Platform -->
+            <rect x="20" y="152" width="230" height="36" rx="10" fill="#0F172A" stroke="#818CF8" stroke-width="2.5"/>
+            <text x="135" y="175" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="sans-serif">✨ 내가 만든 프로그램</text>
+            <!-- Left Block: random -->
+            <g transform="translate(30, 96)">
+              <rect x="10" y="0" width="22" height="10" rx="3" fill="#34D399"/>
+              <rect x="52" y="0" width="22" height="10" rx="3" fill="#34D399"/>
+              <rect x="0" y="8" width="90" height="40" rx="8" fill="#10B981"/>
+              <text x="45" y="33" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="13" font-weight="800">random</text>
+            </g>
+            <!-- Right Block: datetime -->
+            <g transform="translate(142, 96)">
+              <rect x="10" y="0" width="22" height="10" rx="3" fill="#60A5FA"/>
+              <rect x="58" y="0" width="22" height="10" rx="3" fill="#60A5FA"/>
+              <rect x="0" y="8" width="98" height="40" rx="8" fill="#2563EB"/>
+              <text x="49" y="33" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="13" font-weight="800">datetime</text>
+            </g>
+            <!-- Top Floating Block: AI / Google -->
+            <g transform="translate(76, 22)">
+              <rect x="16" y="0" width="24" height="10" rx="3" fill="#FDE047"/>
+              <rect x="78" y="0" width="24" height="10" rx="3" fill="#FDE047"/>
+              <rect x="0" y="8" width="118" height="42" rx="8" fill="#EAB308"/>
+              <text x="59" y="34" text-anchor="middle" fill="#0F172A" font-family="monospace" font-size="13" font-weight="900">import AI</text>
+            </g>
+            <!-- Down Arrows -->
+            <path d="M135 76 V92" stroke="#FDE047" stroke-width="3" stroke-dasharray="4 3"/>
+            <path d="M129 88 L135 94 L141 88" stroke="#FDE047" stroke-width="3" fill="none"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- ================= PART 1 ================= -->
+      <div class="part-banner">
+        <div class="part-icon" style="background: var(--primary-soft); color: var(--primary);">🧠</div>
+        <div>
+          <h2>Part 1. 왜 모듈을 쓸까? (개발의 진짜 비밀)</h2>
+          <p>혼자서 10년 걸릴 기능을 단 1줄의 <code class="inline">import</code>로 가져오는 원리를 알아봅니다.</p>
+        </div>
+      </div>
+
+      <!-- CHAPTER 1 -->
+      <article class="chapter-card" id="m1">
+        <div class="chapter-head">
+          <div>
+            <span class="chapter-num">CHAPTER 01</span>
+            <h3 class="chapter-title">프로그래밍은 "발명"이 아니라 "조립"입니다!</h3>
+          </div>
+          <button class="done-toggle" data-ch="m1">✓ 학습 완료</button>
+        </div>
+
+        <div class="summary-box">
+          <span>💡</span>
+          <div><strong>핵심 철학:</strong> 자동차를 만들 때 타이어 고무부터 직접 채취하지 않죠? 코딩도 똑같습니다. <strong>모듈(Module)</strong>은 남들이 미리 완벽하게 만들어 둔 코드 부품 상자입니다.</div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-card bad">
+            <div class="compare-title">😫 처음부터 다 직접 만든다면?</div>
+            <p style="font-size:0.88rem;">
+              "오늘 날짜 계산하기, 3D 그래픽 그리기, AI 대화 만들기..."<br/>
+              혼자서 수학 공식 수천 줄을 짜야 하고, <strong>몇 년이 걸려도 완성하기 어렵습니다.</strong>
+            </p>
+          </div>
+          <div class="compare-card good">
+            <div class="compare-title">😎 모듈을 가져다 조립한다면?</div>
+            <p style="font-size:0.88rem;">
+              구글, MS, 에픽게임즈 같은 전문 기업이 만든 부품을 <code class="inline">import</code> 한 줄로 꺼내 씁니다!<br/>
+              <strong>단 10분 만에 놀라운 프로그램을 완성할 수 있습니다.</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="visual-box">
+          <div style="font-weight:800; font-size:0.95rem; margin-bottom:10px;">🏢 거대 IT 기업들이 개발자에게 나눠주는 초강력 부품들</div>
+          <div class="company-grid">
+            <div class="company-card">
+              <span class="company-badge" style="background:var(--blue-soft); color:var(--blue);">Google</span>
+              <div class="company-gift">AI &amp; 지도 부품</div>
+              <div class="company-desc">Gemini AI, TensorFlow 등을 모듈로 제공해 내 앱에 AI를 5줄 만에 붙일 수 있어요.</div>
+            </div>
+            <div class="company-card">
+              <span class="company-badge" style="background:var(--green-soft); color:var(--green);">Microsoft</span>
+              <div class="company-gift">자동화 &amp; 개발 도구</div>
+              <div class="company-desc">Playwright(웹 자동화), 엑셀·오피스 연동 도구 등을 무료로 가져다 씁니다.</div>
+            </div>
+            <div class="company-card">
+              <span class="company-badge" style="background:var(--purple-soft); color:var(--purple);">Epic Games</span>
+              <div class="company-gift">3D 게임 엔진</div>
+              <div class="company-desc">물리 법칙·빛 반사를 직접 짜지 않고, Unreal 엔진 위에 게임 규칙만 조립합니다.</div>
+            </div>
+            <div class="company-card">
+              <span class="company-badge" style="background:var(--orange-soft); color:var(--orange);">전 세계 개발자</span>
+              <div class="company-gift">50만 개+ 파이썬 모듈</div>
+              <div class="company-desc">엑셀 분석, 그래프, 웹 크롤링까지 웬만한 기능은 이미 다 만들어져 있어요!</div>
+            </div>
+          </div>
+          <div class="visual-caption">개발자의 실력은 "모든 걸 외워서 짜는 능력"이 아니라 <strong>"어떤 모듈을 찾아서 어떻게 잘 조립하느냐"</strong>입니다!</div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 2 -->
+      <article class="chapter-card" id="m2">
+        <div class="chapter-head">
+          <div>
+            <span class="chapter-num">CHAPTER 02</span>
+            <h3 class="chapter-title">모듈 꺼내 쓰기: <code class="inline">import</code> 3가지 방법</h3>
+          </div>
+          <button class="done-toggle" data-ch="m2">✓ 학습 완료</button>
+        </div>
+
+        <div class="summary-box">
+          <span>🧰</span>
+          <div><strong>한 줄 요약:</strong> <code class="inline">import</code>는 <strong>"이 공구 상자를 내 책상 위로 가져와!"</strong>라고 외치는 마법의 주문입니다.</div>
+        </div>
+
+        <div class="visual-box">
+          <svg width="100%" height="145" viewBox="0 0 600 145" style="max-width:600px">
+            <!-- Method 1 -->
+            <rect x="8" y="14" width="182" height="118" rx="14" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+            <text x="99" y="38" text-anchor="middle" fill="#1E3A8A" font-size="12" font-weight="800">① 상자 통째로 가져오기</text>
+            <rect x="22" y="50" width="154" height="30" rx="8" fill="#1E293B"/>
+            <text x="99" y="70" text-anchor="middle" fill="#2DD4BF" font-family="monospace" font-size="13" font-weight="700">import math</text>
+            <text x="99" y="102" text-anchor="middle" fill="#1E40AF" font-family="monospace" font-size="12" font-weight="700">math.sqrt(16)</text>
+            <text x="99" y="120" text-anchor="middle" fill="#475569" font-size="11">상자이름.기능() 으로 사용</text>
+
+            <!-- Method 2 -->
+            <rect x="208" y="14" width="184" height="118" rx="14" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>
+            <text x="300" y="38" text-anchor="middle" fill="#065F46" font-size="12" font-weight="800">② 필요한 도구 1개만 꺼내기</text>
+            <rect x="220" y="50" width="160" height="30" rx="8" fill="#1E293B"/>
+            <text x="300" y="70" text-anchor="middle" fill="#86EFAC" font-family="monospace" font-size="11.5" font-weight="700">from math import sqrt</text>
+            <text x="300" y="102" text-anchor="middle" fill="#047857" font-family="monospace" font-size="12" font-weight="700">sqrt(16)</text>
+            <text x="300" y="120" text-anchor="middle" fill="#475569" font-size="11">상자 이름 없이 바로 사용!</text>
+
+            <!-- Method 3 -->
+            <rect x="410" y="14" width="182" height="118" rx="14" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="2"/>
+            <text x="501" y="38" text-anchor="middle" fill="#5B21B6" font-size="12" font-weight="800">③ 짧은 별명(as) 붙이기</text>
+            <rect x="424" y="50" width="154" height="30" rx="8" fill="#1E293B"/>
+            <text x="501" y="70" text-anchor="middle" fill="#C084FC" font-family="monospace" font-size="12.5" font-weight="700">import math as m</text>
+            <text x="501" y="102" text-anchor="middle" fill="#6D28D9" font-family="monospace" font-size="12" font-weight="700">m.sqrt(16)</text>
+            <text x="501" y="120" text-anchor="middle" fill="#475569" font-size="11">이름이 길 때 줄여서 사용</text>
+          </svg>
+          <div class="visual-caption">초보자라면 먼저 <strong>① <code class="inline">import 모듈이름</code></strong> 방식만 기억해도 충분합니다!</div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-dots">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              <span class="code-lang">python</span>
+            </div>
+            <div class="code-actions">
+              <button class="code-btn copy-btn">복사</button>
+              <button class="code-btn run-btn" data-output="4.0&#10;4.0&#10;4.0">▶ 실행해보기</button>
+            </div>
+          </div>
+          <pre><span class="cm"># 세 방법 모두 16의 제곱근(4.0)을 구하는 똑같은 결과!</span>
+<span class="kw">import</span> <span class="mod">math</span>
+<span class="fn">print</span>(math.<span class="fn">sqrt</span>(<span class="num">16</span>))
+
+<span class="kw">from</span> <span class="mod">math</span> <span class="kw">import</span> sqrt
+<span class="fn">print</span>(<span class="fn">sqrt</span>(<span class="num">16</span>))
+
+<span class="kw">import</span> <span class="mod">math</span> <span class="kw">as</span> m
+<span class="fn">print</span>(m.<span class="fn">sqrt</span>(<span class="num">16</span>))</pre>
+          <div class="output-box">
+            <div class="output-label">실행 결과</div>
+            <div class="output-content"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 3 -->
+      <article class="chapter-card" id="m3">
+        <div class="chapter-head">
+          <div>
+            <span class="chapter-num">CHAPTER 03</span>
+            <h3 class="chapter-title">기본 내장 모듈 vs 외부 모듈 (<code class="inline">pip install</code>)</h3>
+          </div>
+          <button class="done-toggle" data-ch="m3">✓ 학습 완료</button>
+        </div>
+
+        <div class="summary-box">
+          <span>📱</span>
+          <div><strong>스마트폰 비유:</strong> 스마트폰을 사면 기본으로 깔린 <strong>시계·계산기 앱</strong>이 있고, 앱스토어에서 새로 받는 <strong>카카오톡·게임 앱</strong>이 있죠? 파이썬 모듈도 딱 두 종류입니다!</div>
+        </div>
+
+        <div class="visual-box">
+          <svg width="100%" height="130" viewBox="0 0 580 130" style="max-width:580px">
+            <!-- Standard Library -->
+            <rect x="10" y="14" width="265" height="102" rx="14" fill="#CCFBF1" stroke="#0D9488" stroke-width="2.5"/>
+            <text x="142" y="42" text-anchor="middle" fill="#115E59" font-size="14" font-weight="800">📦 기본 내장 모듈 (표준 라이브러리)</text>
+            <text x="142" y="66" text-anchor="middle" fill="#0F766E" font-size="12">파이썬 설치할 때 이미 들어있음!</text>
+            <rect x="52" y="78" width="180" height="26" rx="8" fill="#0F172A"/>
+            <text x="142" y="95" text-anchor="middle" fill="#34D399" font-family="monospace" font-size="12">설치 없이 바로 import!</text>
+
+            <!-- External Library -->
+            <rect x="305" y="14" width="265" height="102" rx="14" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="2.5"/>
+            <text x="437" y="42" text-anchor="middle" fill="#5B21B6" font-size="14" font-weight="800">🛒 외부 모듈 (PyPI 앱스토어)</text>
+            <text x="437" y="66" text-anchor="middle" fill="#6D28D9" font-size="12">구글·개발자들이 올린 무료 부품!</text>
+            <rect x="342" y="78" width="190" height="26" rx="8" fill="#0F172A"/>
+            <text x="437" y="95" text-anchor="middle" fill="#FACC15" font-family="monospace" font-size="12">pip install 모듈이름</text>
+          </svg>
+          <div class="visual-caption">터미널에 <code class="inline">pip install 이름</code> 한 줄만 치면 전 세계의 강력한 기능을 내 컴퓨터로 내려받습니다.</div>
+        </div>
+      </article>
+
+      <!-- ================= PART 2 ================= -->
+      <div class="part-banner" id="m4">
+        <div class="part-icon" style="background: var(--teal-soft); color: var(--teal);">📦</div>
+        <div>
+          <h2>Part 2. 설치 없이 바로 쓰는 기본 모듈 7선</h2>
+          <p>파이썬에 기본으로 들어있어 <code class="inline">import</code>만 하면 바로 쓸 수 있는 필수 도구들입니다.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Widgets for Standard Modules -->
+      <div class="chapter-card">
+        <div class="chapter-head">
+          <div>
+            <span class="chapter-num">INTERACTIVE LAB</span>
+            <h3 class="chapter-title">🎮 기본 모듈 3대장 직접 눌러서 체험하기</h3>
+          </div>
+          <button class="done-toggle" data-ch="m4">✓ 학습 완료</button>
+        </div>
+
+        <!-- 1. random -->
+        <div class="interactive-panel">
+          <div class="interactive-title">🎲 1) random 모듈 체험 — 오늘의 점심 &amp; 로또 번호 뽑기</div>
+          <div class="interactive-row">
+            <button class="btn btn-primary" id="lunchBtn">🍜 점심 메뉴 뽑기</button>
+            <button class="btn btn-green" id="lottoBtn">🎱 로또 6개 뽑기</button>
+          </div>
+          <div class="live-preview">
+            <div id="randomCode"><span style="color:#c084fc">import</span> <span style="color:#2dd4bf">random</span>; <span style="color:#60a5fa">print</span>(random.<span style="color:#60a5fa">choice</span>([<span style="color:#86efac">"김치찌개"</span>, <span style="color:#86efac">"돈까스"</span>, <span style="color:#86efac">"초밥"</span>, <span style="color:#86efac">"햄버거"</span>, <span style="color:#86efac">"파스타"</span>]))</div>
+            <div class="live-out" id="randomOut">▶ 버튼을 눌러 랜덤 결과를 확인해보세요!</div>
+          </div>
+        </div>
+
+        <!-- 2. datetime -->
+        <div class="interactive-panel" style="background:var(--teal-soft); border-color:var(--teal);">
+          <div class="interactive-title" style="color:var(--teal);">📅 2) datetime 모듈 체험 — 목표일까지 D-Day 계산기</div>
+          <div class="interactive-row">
+            <label for="ddayInput" style="font-size:0.86rem; font-weight:700;">목표 날짜 선택:</label>
+            <input id="ddayInput" type="date" class="input-ctrl" />
+            <button class="btn btn-primary" id="ddayBtn">📆 D-Day 계산</button>
+          </div>
+          <div class="live-preview">
+            <div><span style="color:#c084fc">from</span> <span style="color:#2dd4bf">datetime</span> <span style="color:#c084fc">import</span> date; gap = target - date.today()</div>
+            <div class="live-out" id="ddayOut">▶ 날짜를 선택하면 오늘부터 며칠 남았는지 계산해줍니다!</div>
+          </div>
+        </div>
+
+        <!-- 3. time -->
+        <div class="interactive-panel" style="background:var(--orange-soft); border-color:var(--orange);">
+          <div class="interactive-title" style="color:var(--orange);">⏱️ 3) time 모듈 체험 — 1초씩 쉬면서 카운트다운</div>
+          <div class="interactive-row">
+            <button class="btn btn-primary" id="timerBtn">🚀 3초 카운트다운 시작!</button>
+          </div>
+          <div class="live-preview">
+            <div><span style="color:#c084fc">import</span> <span style="color:#2dd4bf">time</span>; time.<span style="color:#60a5fa">sleep</span>(<span style="color:#fbbf24">1</span>)  <span style="color:#64748b"># 1초 동안 잠깐 멈추기</span></div>
+            <div class="live-out" id="timerOut">▶ 버튼을 누르면 1초 간격으로 카운트다운이 실행됩니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 Standard Module Cards -->
+      <div class="mod-grid">
+        <!-- random -->
+        <div class="mod-card">
+          <div class="mod-top"><span class="mod-name">random</span><span class="mod-tag">기본 내장</span></div>
+          <div class="mod-desc">무작위 숫자 뽑기, 랜덤 선택, 섞기</div>
+          <div class="mod-mini-code"><span class="kw">import</span> <span class="mod">random</span><br/>num <span class="op">=</span> random.<span class="fn">randint</span>(<span class="num">1</span>, <span class="num">6</span>)  <span class="cm"># 1~6 주사위</span><br/>pick <span class="op">=</span> random.<span class="fn">choice</span>([<span class="str">"짜장"</span>, <span class="str">"짬뽕"</span>])<br/><span class="fn">print</span>(num, pick)</div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> 주사위 게임, 로또 번호 추첨기, 제비뽑기, 점심 메뉴 추천기</div>
+        </div>
+
+        <!-- math -->
+        <div class="mod-card">
+          <div class="mod-top"><span class="mod-name">math</span><span class="mod-tag">기본 내장</span></div>
+          <div class="mod-desc">제곱근, 원주율(π), 올림/내림 등 수학 도구</div>
+          <div class="mod-mini-code"><span class="kw">import</span> <span class="mod">math</span><br/><span class="fn">print</span>(math.<span class="fn">sqrt</span>(<span class="num">25</span>))    <span class="cm"># 5.0 (제곱근)</span><br/><span class="fn">print</span>(math.<span class="fn">ceil</span>(<span class="num">3.2</span>))   <span class="cm"># 4 (올림)</span><br/><span class="fn">print</span>(math.pi)          <span class="cm"># 3.141592...</span></div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> 공학 계산기, 게임 캐릭터 간 거리 계산, 도형 넓이 구하기</div>
+        </div>
+
+        <!-- datetime -->
+        <div class="mod-card">
+          <div class="mod-top"><span class="mod-name">datetime</span><span class="mod-tag">기본 내장</span></div>
+          <div class="mod-desc">오늘 날짜, 현재 시간, 날짜 차이 계산</div>
+          <div class="mod-mini-code"><span class="kw">from</span> <span class="mod">datetime</span> <span class="kw">import</span> datetime<br/>now <span class="op">=</span> datetime.<span class="fn">now</span>()<br/><span class="fn">print</span>(now.<span class="fn">strftime</span>(<span class="str">"%Y-%m-%d"</span>))<br/><span class="cm"># 결과: 2026-12-30</span></div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> D-Day 계산기, 출석 체크 시간 기록, 오늘 날짜로 파일명 자동 저장</div>
+        </div>
+
+        <!-- time -->
+        <div class="mod-card">
+          <div class="mod-top"><span class="mod-name">time</span><span class="mod-tag">기본 내장</span></div>
+          <div class="mod-desc">프로그램 잠깐 멈추기 &amp; 실행 시간 측정</div>
+          <div class="mod-mini-code"><span class="kw">import</span> <span class="mod">time</span><br/><span class="fn">print</span>(<span class="str">"준비..."</span>)<br/>time.<span class="fn">sleep</span>(<span class="num">2</span>)  <span class="cm"># 2초 동안 멈춤!</span><br/><span class="fn">print</span>(<span class="str">"출발!"</span>)</div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> 뽀모도로 타이머, 카운트다운, 10초마다 뉴스 자동 새로고침</div>
+        </div>
+
+        <!-- os -->
+        <div class="mod-card">
+          <div class="mod-top"><span class="mod-name">os</span><span class="mod-tag">기본 내장</span></div>
+          <div class="mod-desc">내 컴퓨터의 폴더 만들기, 파일 목록 보기</div>
+          <div class="mod-mini-code"><span class="kw">import</span> <span class="mod">os</span><br/><span class="fn">print</span>(os.<span class="fn">listdir</span>(<span class="str">"."</span>))  <span class="cm"># 현재 폴더 파일 목록</span><br/>os.<span class="fn">makedirs</span>(<span class="str">"백업폴더"</span>, exist_ok<span class="op">=</span><span class="kw">True</span>)</div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> 사진 1,000장 이름 한 번에 바꾸기, 다운로드 폴더 자동 정리기</div>
+        </div>
+
+        <!-- json -->
+        <div class="mod-card">
+          <div class="mod-top"><span class="mod-name">json</span><span class="mod-tag">기본 내장</span></div>
+          <div class="mod-desc">딕셔너리 데이터를 파일로 저장하고 불러오기</div>
+          <div class="mod-mini-code"><span class="kw">import</span> <span class="mod">json</span><br/>user <span class="op">=</span> {<span class="str">"이름"</span>: <span class="str">"민수"</span>, <span class="str">"레벨"</span>: <span class="num">7</span>}<br/>text <span class="op">=</span> json.<span class="fn">dumps</span>(user, ensure_ascii<span class="op">=</span><span class="kw">False</span>)<br/><span class="fn">print</span>(text)</div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> 게임 세이브 파일 저장, 사용자 설정 저장, 웹 API 데이터 읽기</div>
+        </div>
+
+        <!-- webbrowser -->
+        <div class="mod-card">
+          <div class="mod-top"><span class="mod-name">webbrowser</span><span class="mod-tag">기본 내장</span></div>
+          <div class="mod-desc">파이썬 코드로 웹 브라우저 자동으로 열기</div>
+          <div class="mod-mini-code"><span class="kw">import</span> <span class="mod">webbrowser</span><br/>webbrowser.<span class="fn">open</span>(<span class="str">"https://www.google.com"</span>)<br/><span class="cm"># 크롬/기본 브라우저가 뿅 열림!</span></div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> 아침에 출근하면 자주 보는 사이트 5개를 버튼 하나로 동시에 열기</div>
+        </div>
+      </div>
+      <!-- ================= PART 3 ================= -->
+      <div class="part-banner" id="m5">
+        <div class="part-icon" style="background: var(--purple-soft); color: var(--purple);">🚀</div>
+        <div>
+          <h2>Part 3. 거인들의 도구 가져오기 (<code class="inline">pip install</code> 외부 모듈 7선)</h2>
+          <p>구글, 마이크로소프트, 오픈소스 커뮤니티가 만든 초강력 모듈들입니다. 설치 한 줄이면 바로 내 코드에 붙일 수 있어요!</p>
+        </div>
+      </div>
+
+      <div class="chapter-card" style="padding: 18px 22px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong>💡 외부 모듈 사용 2단계:</strong>
+            ① 터미널에 <code class="inline">pip install 모듈이름</code> 입력 → ② 파이썬 코드에 <code class="inline">import 모듈이름</code> 쓰기!
+          </div>
+          <button class="done-toggle" data-ch="m5">✓ 학습 완료</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-cat="all">전체 (7)</button>
+        <button class="filter-btn" data-cat="ai">AI / 자동화</button>
+        <button class="filter-btn" data-cat="data">데이터 / 그래프</button>
+        <button class="filter-btn" data-cat="web">웹 / 통신</button>
+        <button class="filter-btn" data-cat="creative">게임 / 이미지</button>
+        <input type="text" class="search-input" id="modSearch" placeholder="🔍 모듈 이름이나 기능 검색..." />
+      </div>
+
+      <div class="mod-grid" id="extModGrid">
+        <!-- 1. google-genai -->
+        <div class="mod-card" data-cat="ai">
+          <div class="mod-top"><span class="mod-name ext">google-genai</span><span class="mod-tag">AI / 자동화</span></div>
+          <div class="mod-maker">🏢 만든 곳: Google (구글)</div>
+          <div class="mod-desc">구글의 최신 Gemini AI를 단 5줄 만에 내 앱에 붙이기</div>
+          <div class="mod-mini-code"><span class="cm"># pip install google-genai</span><br/><span class="kw">from</span> <span class="mod">google</span> <span class="kw">import</span> genai<br/>client <span class="op">=</span> genai.<span class="fn">Client</span>()<br/>res <span class="op">=</span> client.models.<span class="fn">generate_content</span>(<br/>    model<span class="op">=</span><span class="str">"gemini-2.5-flash"</span>,<br/>    contents<span class="op">=</span><span class="str">"파이썬을 한 줄로 설명해줘"</span><br/>)<br/><span class="fn">print</span>(res.text)</div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> AI를 직접 학습시킬 필요 없이 나만의 AI 비서, 번역기, 요약 봇을 5분 만에 만듭니다!</div>
+        </div>
+
+        <!-- 2. playwright -->
+        <div class="mod-card" data-cat="ai">
+          <div class="mod-top"><span class="mod-name ext">playwright</span><span class="mod-tag">AI / 자동화</span></div>
+          <div class="mod-maker">🏢 만든 곳: Microsoft (마이크로소프트)</div>
+          <div class="mod-desc">사람 대신 웹 브라우저를 열고 클릭·입력 자동화</div>
+          <div class="mod-mini-code"><span class="cm"># pip install playwright</span><br/><span class="kw">from</span> <span class="mod">playwright.sync_api</span> <span class="kw">import</span> sync_playwright<br/><span class="kw">with</span> <span class="fn">sync_playwright</span>() <span class="kw">as</span> p:<br/>    page <span class="op">=</span> p.chromium.<span class="fn">launch</span>().<span class="fn">new_page</span>()<br/>    page.<span class="fn">goto</span>(<span class="str">"https://example.com"</span>)<br/>    page.<span class="fn">screenshot</span>(path<span class="op">=</span><span class="str">"shot.png"</span>)</div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> 매일 아침 사이트 스크린샷 찍기, 반복적인 웹 업무 자동 클릭 로봇 만들기</div>
+        </div>
+
+        <!-- 3. requests -->
+        <div class="mod-card" data-cat="web">
+          <div class="mod-top"><span class="mod-name ext">requests</span><span class="mod-tag">웹 / 통신</span></div>
+          <div class="mod-maker">🌍 만든 곳: Python 오픈소스 커뮤니티</div>
+          <div class="mod-desc">인터넷 주소(URL)에서 날씨·환율·뉴스 데이터 받아오기</div>
+          <div class="mod-mini-code"><span class="cm"># pip install requests</span><br/><span class="kw">import</span> <span class="mod">requests</span><br/>url <span class="op">=</span> <span class="str">"https://api.agify.io?name=minsu"</span><br/>data <span class="op">=</span> requests.<span class="fn">get</span>(url).<span class="fn">json</span>()<br/><span class="fn">print</span>(data)</div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> 실시간 날씨 알림, 환율 조회기, 공공데이터포털 정보 자동 수집</div>
+        </div>
+
+        <!-- 4. pandas -->
+        <div class="mod-card" data-cat="data">
+          <div class="mod-top"><span class="mod-name ext">pandas</span><span class="mod-tag">데이터 / 그래프</span></div>
+          <div class="mod-maker">📊 만든 곳: 데이터 과학 오픈소스 팀</div>
+          <div class="mod-desc">수십만 줄짜리 엑셀·CSV 파일을 3줄 만에 분석</div>
+          <div class="mod-mini-code"><span class="cm"># pip install pandas</span><br/><span class="kw">import</span> <span class="mod">pandas</span> <span class="kw">as</span> pd<br/>df <span class="op">=</span> pd.<span class="fn">read_excel</span>(<span class="str">"매출.xlsx"</span>)<br/><span class="fn">print</span>(df[<span class="str">"금액"</span>].<span class="fn">mean</span>())  <span class="cm"># 평균 매출!</span></div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> 엑셀 파일 100개 한 번에 합치기, 부서별 매출 집계, 주식 데이터 분석</div>
+        </div>
+
+        <!-- 5. matplotlib -->
+        <div class="mod-card" data-cat="data">
+          <div class="mod-top"><span class="mod-name ext">matplotlib</span><span class="mod-tag">데이터 / 그래프</span></div>
+          <div class="mod-maker">📈 만든 곳: 과학 시각화 오픈소스 팀</div>
+          <div class="mod-desc">숫자 데이터를 막대·꺾은선·원 그래프로 시각화</div>
+          <div class="mod-mini-code"><span class="cm"># pip install matplotlib</span><br/><span class="kw">import</span> <span class="mod">matplotlib.pyplot</span> <span class="kw">as</span> plt<br/>plt.<span class="fn">bar</span>([<span class="str">"월"</span>, <span class="str">"화"</span>, <span class="str">"수"</span>], [<span class="num">10</span>, <span class="num">25</span>, <span class="num">18</span>])<br/>plt.<span class="fn">show</span>()  <span class="cm"># 막대그래프 창이 뿅!</span></div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> 보고서용 차트 자동 생성, 내 운동 기록·지출 내역 그래프 그리기</div>
+        </div>
+
+        <!-- 6. pygame -->
+        <div class="mod-card" data-cat="creative">
+          <div class="mod-top"><span class="mod-name ext">pygame</span><span class="mod-tag">게임 / 이미지</span></div>
+          <div class="mod-maker">🎮 게임 엔진 원리 (Epic Games Unreal의 파이썬 입문판!)</div>
+          <div class="mod-desc">화면 그리기·키보드 조작·효과음으로 2D 게임 제작</div>
+          <div class="mod-mini-code"><span class="cm"># pip install pygame</span><br/><span class="kw">import</span> <span class="mod">pygame</span><br/>pygame.<span class="fn">init</span>()<br/>screen <span class="op">=</span> pygame.display.<span class="fn">set_mode</span>((<span class="num">400</span>, <span class="num">300</span>))<br/><span class="cm"># 게임 창이 바로 뜹니다!</span></div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> 뱀 게임, 벽돌 깨기, 슈팅 게임 등 그래픽 엔진 없이도 나만의 게임 완성</div>
+        </div>
+
+        <!-- 7. pillow -->
+        <div class="mod-card" data-cat="creative">
+          <div class="mod-top"><span class="mod-name ext">Pillow (PIL)</span><span class="mod-tag">게임 / 이미지</span></div>
+          <div class="mod-maker">🖼️ 만든 곳: Python Imaging 커뮤니티</div>
+          <div class="mod-desc">포토샵 없이 코드로 사진 크기 줄이기·흑백 변환</div>
+          <div class="mod-mini-code"><span class="cm"># pip install pillow</span><br/><span class="kw">from</span> <span class="mod">PIL</span> <span class="kw">import</span> Image<br/>img <span class="op">=</span> Image.<span class="fn">open</span>(<span class="str">"cat.jpg"</span>)<br/>img.<span class="fn">resize</span>((<span class="num">300</span>, <span class="num">300</span>)).<span class="fn">save</span>(<span class="str">"small.jpg"</span>)</div>
+          <div class="mod-use"><strong>뭘 할 수 있나요?</strong> 블로그 사진 100장 한 번에 크기 조절, 워터마크 자동 찍기, 썸네일 생성</div>
+        </div>
+      </div>
+
+      <!-- Visual Chart Demo for matplotlib -->
+      <div class="visual-box">
+        <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px;">📊 <code class="inline">matplotlib</code>로 단 3줄 만에 만드는 그래프 미리보기</div>
+        <svg width="100%" height="135" viewBox="0 0 460 135" style="max-width:460px">
+          <line x1="40" y1="108" x2="430" y2="108" stroke="#94A3B8" stroke-width="2"/>
+          <line x1="40" y1="16" x2="40" y2="108" stroke="#94A3B8" stroke-width="2"/>
+          <!-- Bars -->
+          <rect x="75" y="68" width="54" height="40" rx="6" fill="#60A5FA"/>
+          <text x="102" y="60" text-anchor="middle" fill="#2563EB" font-size="12" font-weight="800">10</text>
+          <text x="102" y="125" text-anchor="middle" fill="#64748B" font-size="12" font-weight="700">월요일</text>
+
+          <rect x="195" y="26" width="54" height="82" rx="6" fill="#4F46E5"/>
+          <text x="222" y="19" text-anchor="middle" fill="#4F46E5" font-size="12" font-weight="800">25</text>
+          <text x="222" y="125" text-anchor="middle" fill="#64748B" font-size="12" font-weight="700">화요일</text>
+
+          <rect x="315" y="48" width="54" height="60" rx="6" fill="#10B981"/>
+          <text x="342" y="40" text-anchor="middle" fill="#059669" font-size="12" font-weight="800">18</text>
+          <text x="342" y="125" text-anchor="middle" fill="#64748B" font-size="12" font-weight="700">수요일</text>
+        </svg>
+        <div class="visual-caption">그래프를 그리는 복잡한 그래픽 코드를 내가 짤 필요 없이, 숫자만 넘겨주면 모듈이 그려줍니다!</div>
+      </div>
+
+      <!-- ================= PART 4: LEGO ASSEMBLY LAB ================= -->
+      <div class="part-banner" id="m6">
+        <div class="part-icon" style="background: var(--orange-soft); color: var(--orange);">🧱</div>
+        <div>
+          <h2>Part 4. 레고 모듈 조립소 (실전 조립 체험!)</h2>
+          <p>모듈 2~3개를 조합하면 단 몇 줄 만에 진짜 쓸모 있는 프로그램이 탄생합니다. 아래 프로젝트를 눌러보세요!</p>
+        </div>
+      </div>
+
+      <article class="chapter-card">
+        <div class="chapter-head">
+          <div>
+            <span class="chapter-num">ASSEMBLY LAB</span>
+            <h3 class="chapter-title">🧩 모듈을 조립해서 미니 프로그램 완성하기</h3>
+          </div>
+          <button class="done-toggle" data-ch="m6">✓ 학습 완료</button>
+        </div>
+
+        <div class="recipe-tabs" id="recipeTabs">
+          <button class="recipe-btn active" data-recipe="0">🎰 두근두근 점심 룰렛</button>
+          <button class="recipe-btn" data-recipe="1">📁 오늘 날짜 일기장 폴더 생성기</button>
+          <button class="recipe-btn" data-recipe="2">🤖 나만의 AI 영어 선생님</button>
+        </div>
+
+        <div class="visual-box">
+          <div class="lego-row" id="legoRow">
+            <span class="lego-block" style="background:#10B981;">import random</span>
+            <span class="lego-plus">+</span>
+            <span class="lego-block" style="background:#F97316;">import time</span>
+            <span class="lego-plus">=</span>
+            <span class="lego-result">🎰 두근두근 점심 룰렛</span>
+          </div>
+          <div class="visual-caption" id="legoExplain">랜덤 뽑기(random)와 1초 기다리기(time) 블록을 조립해 긴장감 넘치는 추첨기를 만들었어요!</div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-dots">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              <span class="code-lang">assembled_app.py</span>
+            </div>
+            <div class="code-actions">
+              <button class="code-btn copy-btn">복사</button>
+              <button class="code-btn run-btn" id="assemblyRunBtn" data-output="오늘의 점심을 고르는 중...&#10;3... 2... 1...&#10;🎉 당첨 메뉴: 돈까스!">▶ 조립 결과 실행</button>
+            </div>
+          </div>
+          <pre id="assemblyCode"><span class="kw">import</span> <span class="mod">random</span>
+<span class="kw">import</span> <span class="mod">time</span>
+
+menus <span class="op">=</span> [<span class="str">"김치찌개"</span>, <span class="str">"돈까스"</span>, <span class="str">"초밥"</span>, <span class="str">"파스타"</span>]
+<span class="fn">print</span>(<span class="str">"오늘의 점심을 고르는 중..."</span>)
+time.<span class="fn">sleep</span>(<span class="num">1</span>)
+<span class="fn">print</span>(<span class="str">"🎉 당첨 메뉴:"</span>, random.<span class="fn">choice</span>(menus))</pre>
+          <div class="output-box" id="assemblyOutBox">
+            <div class="output-label">실행 결과</div>
+            <div class="output-content"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ================= QUIZ ================= -->
+      <div class="part-banner" id="quiz">
+        <div class="part-icon" style="background: var(--green-soft); color: var(--green);">🎯</div>
+        <div>
+          <h2>마무리: 실력 확인 미니 퀴즈</h2>
+          <p>모듈의 핵심 개념을 5문제로 가볍게 복습해보세요!</p>
+        </div>
+      </div>
+
+      <div id="quizContainer">
+        <div class="quiz-card" data-answer="1">
+          <div class="quiz-q">Q1. 파이썬에서 이미 만들어진 모듈을 내 코드로 가져올 때 쓰는 키워드는?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" data-idx="0">print</button>
+            <button class="quiz-opt" data-idx="1">import</button>
+            <button class="quiz-opt" data-idx="2">def</button>
+            <button class="quiz-opt" data-idx="3">return</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-card" data-answer="2">
+          <div class="quiz-q">Q2. <code class="inline">import pandas as pd</code>에서 <code class="inline">as pd</code>는 어떤 의미일까요?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" data-idx="0">pandas를 삭제한다</button>
+            <button class="quiz-opt" data-idx="1">pandas를 인터넷에 업로드한다</button>
+            <button class="quiz-opt" data-idx="2">pandas를 짧은 별명 pd로 부른다</button>
+            <button class="quiz-opt" data-idx="3">pandas를 2번 반복한다</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-card" data-answer="0">
+          <div class="quiz-q">Q3. 파이썬 기본 모듈에 없는 외부 모듈(예: <code class="inline">requests</code>, <code class="inline">pygame</code>)을 설치할 때 터미널에 입력하는 명령어는?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" data-idx="0">pip install 모듈이름</button>
+            <button class="quiz-opt" data-idx="1">print(모듈이름)</button>
+            <button class="quiz-opt" data-idx="2">open(모듈이름)</button>
+            <button class="quiz-opt" data-idx="3">start 모듈이름</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-card" data-answer="3">
+          <div class="quiz-q">Q4. 주사위 게임이나 로또 번호 추첨기를 만들 때 가장 먼저 떠올려야 할 기본 모듈은?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" data-idx="0">os</button>
+            <button class="quiz-opt" data-idx="1">webbrowser</button>
+            <button class="quiz-opt" data-idx="2">json</button>
+            <button class="quiz-opt" data-idx="3">random</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-card" data-answer="1">
+          <div class="quiz-q">Q5. 프로그램을 잠깐 2초 동안 멈추고 싶을 때 사용하는 코드는?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" data-idx="0">math.stop(2)</button>
+            <button class="quiz-opt" data-idx="1">time.sleep(2)</button>
+            <button class="quiz-opt" data-idx="2">random.wait(2)</button>
+            <button class="quiz-opt" data-idx="3">os.pause(2)</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <div class="score-banner">
+        <div>
+          <div style="font-size:1.1rem; font-weight:800;">🏆 나의 퀴즈 점수: <span id="quizScore">0</span> / 5</div>
+          <div style="font-size:0.86rem; opacity:0.9;" id="quizComment">위 문제들을 눌러 정답을 확인해보세요!</div>
+        </div>
+        <button class="btn" id="resetQuizBtn" style="color:#0f172a; background:#ffffff; border:none;">🔄 퀴즈 다시 풀기</button>
+      </div>
+
+      <footer>
+        🧱 <strong>2_파이썬_모듈.html</strong> — 단일 HTML 파일로 제작되어 인터넷 없이도 모든 그림과 조립 실습이 작동합니다.
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // 1. Dark Mode
+    const themeBtn = document.getElementById('themeBtn');
+    if (localStorage.getItem('py_mod_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      themeBtn.textContent = '☀️ 라이트 모드';
+    }
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.textContent = '🌙 다크 모드';
+        localStorage.setItem('py_mod_theme', 'light');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeBtn.textContent = '☀️ 라이트 모드';
+        localStorage.setItem('py_mod_theme', 'dark');
+      }
+    });
+
+    // 2. Mobile Sidebar
+    const sidebar = document.getElementById('sidebar');
+    const menuBtn = document.getElementById('menuBtn');
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sidebar.classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth <= 900 && !sidebar.contains(e.target) && e.target !== menuBtn) {
+        sidebar.classList.remove('open');
+      }
+    });
+    document.querySelectorAll('.nav-link-text').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 900) sidebar.classList.remove('open');
+      });
+    });
+
+    // 3. Progress Checklist
+    const chapters = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'];
+    let doneSet = new Set(JSON.parse(localStorage.getItem('py_mod_done') || '[]'));
+
+    function syncProgress() {
+      chapters.forEach(ch => {
+        const isDone = doneSet.has(ch);
+        const cb = document.querySelector(`.nav-check[data-ch="${ch}"]`);
+        const btn = document.querySelector(`.done-toggle[data-ch="${ch}"]`);
+        if (cb) cb.checked = isDone;
+        if (btn) {
+          btn.classList.toggle('completed', isDone);
+          btn.textContent = isDone ? '✅ 완료됨' : '✓ 학습 완료';
+        }
+      });
+      document.getElementById('progressText').textContent = `${doneSet.size} / ${chapters.length} 완료`;
+      document.getElementById('progressBar').style.width = `${(doneSet.size / chapters.length) * 100}%`;
+      localStorage.setItem('py_mod_done', JSON.stringify([...doneSet]));
+    }
+    document.querySelectorAll('.nav-check').forEach(cb => {
+      cb.addEventListener('change', () => {
+        cb.checked ? doneSet.add(cb.dataset.ch) : doneSet.delete(cb.dataset.ch);
+        syncProgress();
+      });
+    });
+    document.querySelectorAll('.done-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ch = btn.dataset.ch;
+        doneSet.has(ch) ? doneSet.delete(ch) : doneSet.add(ch);
+        syncProgress();
+      });
+    });
+    syncProgress();
+
+    // 4. Copy & Run Buttons
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pre = btn.closest('.code-wrap').querySelector('pre');
+        navigator.clipboard?.writeText(pre.innerText).catch(() => {});
+        const orig = btn.textContent;
+        btn.textContent = '복사됨!';
+        setTimeout(() => btn.textContent = orig, 1200);
+      });
+    });
+    document.querySelectorAll('.run-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const wrap = btn.closest('.code-wrap');
+        const outBox = wrap.querySelector('.output-box');
+        const outContent = wrap.querySelector('.output-content');
+        outContent.textContent = btn.dataset.output;
+        outContent.style.whiteSpace = 'pre-line';
+        outBox.classList.add('show');
+      });
+    });
+
+    // 5. Interactive random widget
+    const menus = ['김치찌개 🍲', '돈까스 🍛', '초밥 🍣', '햄버거 🍔', '파스타 🍝', '비빔밥 🥗', '치킨 🍗'];
+    const randomCode = document.getElementById('randomCode');
+    const randomOut = document.getElementById('randomOut');
+
+    document.getElementById('lunchBtn').addEventListener('click', () => {
+      const pick = menus[Math.floor(Math.random() * menus.length)];
+      randomCode.innerHTML = `<span style="color:#c084fc">import</span> <span style="color:#2dd4bf">random</span>; <span style="color:#60a5fa">print</span>(random.<span style="color:#60a5fa">choice</span>(menus))`;
+      randomOut.textContent = `▶ 오늘의 추천 점심: ${pick}`;
+    });
+
+    document.getElementById('lottoBtn').addEventListener('click', () => {
+      const set = new Set();
+      while (set.size < 6) set.add(Math.floor(Math.random() * 45) + 1);
+      const sorted = [...set].sort((a, b) => a - b);
+      randomCode.innerHTML = `<span style="color:#c084fc">import</span> <span style="color:#2dd4bf">random</span>; <span style="color:#60a5fa">print</span>(<span style="color:#60a5fa">sorted</span>(random.<span style="color:#60a5fa">sample</span>(<span style="color:#60a5fa">range</span>(1, 46), 6)))`;
+      randomOut.textContent = `▶ 행운의 로또 번호: [${sorted.join(', ')}]`;
+    });
+
+    // 6. Interactive datetime D-Day widget
+    const ddayInput = document.getElementById('ddayInput');
+    const ddayOut = document.getElementById('ddayOut');
+    const defaultTarget = new Date();
+    defaultTarget.setDate(defaultTarget.getDate() + 30);
+    ddayInput.value = defaultTarget.toISOString().split('T')[0];
+
+    function calcDday() {
+      if (!ddayInput.value) return;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(ddayInput.value + 'T00:00:00');
+      const diff = Math.round((target - today) / (1000 * 60 * 60 * 24));
+      if (diff > 0) ddayOut.textContent = `▶ 목표일(${ddayInput.value})까지 D-${diff}일 남았습니다!`;
+      else if (diff === 0) ddayOut.textContent = `▶ 🎉 바로 오늘이 D-Day입니다!`;
+      else ddayOut.textContent = `▶ 목표일(${ddayInput.value})로부터 ${Math.abs(diff)}일 지났습니다 (D+${Math.abs(diff)}).`;
+    }
+    document.getElementById('ddayBtn').addEventListener('click', calcDday);
+    ddayInput.addEventListener('change', calcDday);
+
+    // 7. Interactive time.sleep countdown
+    const timerBtn = document.getElementById('timerBtn');
+    const timerOut = document.getElementById('timerOut');
+    let timerRunning = false;
+    timerBtn.addEventListener('click', () => {
+      if (timerRunning) return;
+      timerRunning = true;
+      let sec = 3;
+      timerOut.textContent = `▶ ${sec}... (time.sleep(1) 실행 중)`;
+      const iv = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          timerOut.textContent = `▶ ${sec}... (time.sleep(1) 실행 중)`;
+        } else {
+          clearInterval(iv);
+          timerOut.textContent = `▶ 🚀 발사 완료! (총 3초 걸렸습니다)`;
+          timerRunning = false;
+        }
+      }, 1000);
+    });
+
+    // 8. Part 3 External Module Filter & Search
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const modSearch = document.getElementById('modSearch');
+    const extCards = document.querySelectorAll('#extModGrid .mod-card');
+    let currentCat = 'all';
+
+    function filterExtMods() {
+      const q = modSearch.value.trim().toLowerCase();
+      extCards.forEach(card => {
+        const matchCat = currentCat === 'all' || card.dataset.cat === currentCat;
+        const matchText = !q || card.innerText.toLowerCase().includes(q);
+        card.classList.toggle('hidden', !(matchCat && matchText));
+      });
+    }
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCat = btn.dataset.cat;
+        filterExtMods();
+      });
+    });
+    modSearch.addEventListener('input', filterExtMods);
+
+    // 9. Part 4 LEGO Assembly Lab
+    const recipes = [
+      {
+        blocks: [
+          { name: 'import random', color: '#10B981' },
+          { name: 'import time', color: '#F97316' }
+        ],
+        result: '🎰 두근두근 점심 룰렛',
+        explain: '랜덤 뽑기(random)와 1초 기다리기(time) 블록을 조립해 긴장감 넘치는 추첨기를 만들었어요!',
+        code: `<span class="kw">import</span> <span class="mod">random</span>
+<span class="kw">import</span> <span class="mod">time</span>
+
+menus <span class="op">=</span> [<span class="str">"김치찌개"</span>, <span class="str">"돈까스"</span>, <span class="str">"초밥"</span>, <span class="str">"파스타"</span>]
+<span class="fn">print</span>(<span class="str">"오늘의 점심을 고르는 중..."</span>)
+time.<span class="fn">sleep</span>(<span class="num">1</span>)
+<span class="fn">print</span>(<span class="str">"🎉 당첨 메뉴:"</span>, random.<span class="fn">choice</span>(menus))`,
+        output: '오늘의 점심을 고르는 중...\n(1초 뒤)\n🎉 당첨 메뉴: 돈까스!'
+      },
+      {
+        blocks: [
+          { name: 'import datetime', color: '#2563EB' },
+          { name: 'import os', color: '#0D9488' }
+        ],
+        result: '📁 오늘 날짜 일기장 폴더 생성기',
+        explain: '오늘 날짜(datetime)와 폴더 만들기(os)를 조립하면 매일 자동으로 날짜별 폴더를 만들어줍니다!',
+        code: `<span class="kw">from</span> <span class="mod">datetime</span> <span class="kw">import</span> date
+<span class="kw">import</span> <span class="mod">os</span>
+
+today <span class="op">=</span> <span class="fn">str</span>(date.<span class="fn">today</span>())          <span class="cm"># 예: "2026-12-30"</span>
+folder_name <span class="op">=</span> <span class="str">"일기_"</span> <span class="op">+</span> today
+os.<span class="fn">makedirs</span>(folder_name, exist_ok<span class="op">=</span><span class="kw">True</span>)
+<span class="fn">print</span>(folder_name, <span class="str">"폴더 생성 완료!"</span>)`,
+        output: '일기_2026-12-30 폴더 생성 완료!'
+      },
+      {
+        blocks: [
+          { name: 'google-genai (Google)', color: '#4F46E5' },
+          { name: 'input() 입력', color: '#8B5CF6' }
+        ],
+        result: '🤖 나만의 AI 영어 선생님',
+        explain: '구글이 만든 Gemini AI 모듈을 가져다 조립하면, AI를 전혀 몰라도 단 6줄 만에 영어 튜터 앱을 만듭니다!',
+        code: `<span class="kw">from</span> <span class="mod">google</span> <span class="kw">import</span> genai
+
+client <span class="op">=</span> genai.<span class="fn">Client</span>()
+word <span class="op">=</span> <span class="fn">input</span>(<span class="str">"궁금한 영어 표현: "</span>)
+
+res <span class="op">=</span> client.models.<span class="fn">generate_content</span>(
+    model<span class="op">=</span><span class="str">"gemini-2.5-flash"</span>,
+    contents<span class="op">=</span><span class="str">f"초보자도 이해하게 '{word}' 뜻과 예문 1개 알려줘"</span>
+)
+<span class="fn">print</span>(res.text)`,
+        output: '궁금한 영어 표현: Piece of cake\n\n💡 뜻: 아주 식은 죽 먹기! (엄청 쉽다는 뜻)\n📝 예문: Python modules are a piece of cake!'
+      }
+    ];
+
+    const legoRow = document.getElementById('legoRow');
+    const legoExplain = document.getElementById('legoExplain');
+    const assemblyCode = document.getElementById('assemblyCode');
+    const assemblyRunBtn = document.getElementById('assemblyRunBtn');
+    const assemblyOutBox = document.getElementById('assemblyOutBox');
+
+    document.querySelectorAll('.recipe-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.recipe-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const r = recipes[parseInt(btn.dataset.recipe, 10)];
+        legoRow.innerHTML = r.blocks
+          .map(b => `<span class="lego-block" style="background:${b.color};">${b.name}</span>`)
+          .join('<span class="lego-plus">+</span>')
+          + `<span class="lego-plus">=</span><span class="lego-result">${r.result}</span>`;
+        legoExplain.textContent = r.explain;
+        assemblyCode.innerHTML = r.code;
+        assemblyRunBtn.dataset.output = r.output;
+        assemblyOutBox.classList.remove('show');
+      });
+    });
+
+    // 10. Quiz
+    const explanations = [
+      'import는 외부나 기본 모듈(공구 상자)을 내 코드로 가져오는 키워드입니다!',
+      'as는 별명(alias)을 붙일 때 씁니다. pandas 대신 짧게 pd라고 쓰면 훨씬 편해요.',
+      '외부 모듈은 파이썬 앱스토어 도구인 pip install 명령어로 한 줄 만에 설치합니다.',
+      'random 모듈은 주사위(randint), 랜덤 선택(choice), 로또 추첨(sample)에 딱 맞아요!',
+      'time.sleep(초)를 사용하면 지정한 시간 동안 프로그램을 잠깐 멈출 수 있습니다.'
+    ];
+    const quizCards = document.querySelectorAll('.quiz-card');
+    const quizScoreEl = document.getElementById('quizScore');
+    const quizCommentEl = document.getElementById('quizComment');
+    let answeredMap = new Map();
+
+    function updateQuizScore() {
+      let score = 0;
+      answeredMap.forEach(ok => { if (ok) score++; });
+      quizScoreEl.textContent = score;
+      if (answeredMap.size === quizCards.length) {
+        if (score === 5) quizCommentEl.textContent = '🎉 만점! 이제 어떤 모듈이든 자신 있게 조립할 수 있어요!';
+        else if (score >= 3) quizCommentEl.textContent = '👍 훌륭해요! 틀린 문제만 한 번 더 확인해보세요.';
+        else quizCommentEl.textContent = '💪 괜찮아요! Part 1과 Part 2를 가볍게 다시 보고 도전해보세요.';
+      }
+    }
+
+    quizCards.forEach((card, qIdx) => {
+      const correctIdx = card.dataset.answer;
+      const opts = card.querySelectorAll('.quiz-opt');
+      const fb = card.querySelector('.quiz-feedback');
+      opts.forEach(opt => {
+        opt.addEventListener('click', () => {
+          opts.forEach(o => o.classList.remove('correct', 'wrong'));
+          if (opt.dataset.idx === correctIdx) {
+            opt.classList.add('correct');
+            fb.style.color = 'var(--green)';
+            fb.textContent = '✅ 정답! ' + explanations[qIdx];
+            answeredMap.set(qIdx, true);
+          } else {
+            opt.classList.add('wrong');
+            opts[correctIdx].classList.add('correct');
+            fb.style.color = 'var(--rose)';
+            fb.textContent = '❌ 아쉬워요! ' + explanations[qIdx];
+            answeredMap.set(qIdx, false);
+          }
+          fb.classList.add('show');
+          updateQuizScore();
+        });
+      });
+    });
+
+    document.getElementById('resetQuizBtn').addEventListener('click', () => {
+      answeredMap.clear();
+      quizScoreEl.textContent = '0';
+      quizCommentEl.textContent = '위 문제들을 눌러 정답을 확인해보세요!';
+      quizCards.forEach(card => {
+        card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+        const fb = card.querySelector('.quiz-feedback');
+        fb.classList.remove('show');
+        fb.textContent = '';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+숫자 야구 (Bulls and Cows)
+
+콘솔 워들 (Wordle) / 행맨
+
+틱택토 (Tic-Tac-Toe):
+
+묵찌빠
+
+로또
+
+블랙잭
