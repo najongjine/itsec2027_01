@@ -1,0 +1,30 @@
+프로그램 설치
+- python
+- vscode
+- github 가입
+- kaggle 가입
+- nodejs 설치
+
+
+AI 시대 코딩 배워야
+
+https://www.youtube.com/watch?v=njB0o1sXflo
+아무도 알려주지 않는 바이브코딩의 현실
+
+
+https://www.youtube.com/watch?v=GWIk9srgJ5w
+- 
+AI 게임 개발 팁 -남은거 다 긁어모음 에디션-
+
+
+https://www.youtube.com/watch?v=l8hnN38-pyM
+-
+“AI 세상, 노후 준비는 필요 없다” 보편적 고소득의 시대가 온다는 머스크의 예언
+
+
+https://www.youtube.com/watch?v=5c1Z_vGZMs8
+AI로 게임 만드는데 돈이 얼마나 들까? [꽤 타격적인 지출]
+
+
+https://www.youtube.com/watch?v=fWGfEpWX7FU
+AI 공부 말고 그냥 자라고? '대수면 이론'과 역대급 게임업계 침체기 현실
